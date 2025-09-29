@@ -26,12 +26,9 @@ File organization standards:
 - Each table gets its own file: `./src/db/schema/[table-name].ts`
 - CRITICAL: Use plural table names (e.g., `users.ts`, `orders.ts`, `products.ts`, not `user.ts`, `order.ts`, `product.ts`)
 - CRITICAL: File names must match exactly with the table name being created (e.g., if file is `users.ts`, the exported table must be named `users`)
-- NEVER include the word "schema" in file names or table names as it's redundant (e.g., use `credentials.ts` not `credential-schemas.ts`)
 - Export all table definitions and relations from each file for Drizzle Kit compatibility
 - Include comprehensive comments explaining the table's role in the system
 - Document relationships and business logic constraints
-- Document
-- Do NOT create `./src/db/schema/index.ts` - Drizzle Kit auto-discovers schema files
 
 Drizzle ORM best practices:
 - Use appropriate column types (text, integer, timestamp, boolean, etc.)

@@ -1,4 +1,14 @@
-import { pgTable, uuid, text, jsonb, timestamp, check } from 'drizzle-orm/pg-core';
+import {
+  pgTable,
+  uuid,
+  text,
+  jsonb,
+  timestamp,
+  check,
+  pgEnum,
+} from "drizzle-orm/pg-core";
+
+export const statusEnum = pgEnum("status", ["active", "suspended", "revoked"]);
 
 /**
  * Issuers Table
@@ -16,37 +26,30 @@ import { pgTable, uuid, text, jsonb, timestamp, check } from 'drizzle-orm/pg-cor
  * - One-to-many with verifiable_credentials
  * - One-to-many with credential_status_lists
  */
-export const issuers = pgTable(
-  'issuers',
-  {
-    id: uuid('id').primaryKey().defaultRandom(),
+export const issuers = pgTable("issuers", {
+  id: uuid("id").primaryKey().defaultRandom(),
 
-    // W3C VC 2.1 issuer identifier (typically a DID)
-    didIdentifier: text('did_identifier').notNull().unique(),
+  // W3C VC 2.1 issuer identifier (typically a DID)
+  didIdentifier: text("did_identifier").notNull().unique(),
 
-    // Human-readable issuer information
-    name: text('name'),
-    description: text('description'),
+  // Human-readable issuer information
+  name: text("name"),
+  description: text("description"),
 
-    // Cryptographic keys for credential signing and verification
-    // Stored as JSONB to support multiple key formats and cryptographic suites
-    publicKeys: jsonb('public_keys').notNull(),
+  // Cryptographic keys for credential signing and verification
+  // Stored as JSONB to support multiple key formats and cryptographic suites
+  publicKeys: jsonb("public_keys").notNull(),
 
-    // Additional metadata for issuer-specific information
-    metadata: jsonb('metadata').default('{}'),
+  // Additional metadata for issuer-specific information
+  metadata: jsonb("metadata").default("{}"),
 
-    // Lifecycle timestamps
-    createdAt: timestamp('created_at', { withTimezone: true }).defaultNow(),
-    updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow(),
+  // Lifecycle timestamps
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow(),
 
-    // Issuer status for lifecycle management
-    status: text('status').default('active'),
-  },
-  (table) => ({
-    // Constraint to ensure status is one of the valid values
-    validStatus: check('valid_status', `${table.status} IN ('active', 'suspended', 'revoked')`),
-  })
-);
+  // Issuer status for lifecycle management
+  status: statusEnum("status").default("active"),
+});
 
 export type Issuer = typeof issuers.$inferSelect;
 export type NewIssuer = typeof issuers.$inferInsert;

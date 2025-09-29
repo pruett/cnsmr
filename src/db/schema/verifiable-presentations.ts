@@ -5,8 +5,10 @@ import {
   jsonb,
   timestamp,
   check,
+  index,
 } from "drizzle-orm/pg-core";
 import { holders } from "./holders";
+import { sql } from "drizzle-orm";
 
 /**
  * Verifiable Presentations Table
@@ -77,22 +79,16 @@ export const verifiablePresentations = pgTable(
     // Complete presentation as JSON for full W3C VC 2.1 compliance
     rawPresentation: jsonb("raw_presentation").notNull(),
   },
-  (table) => ({
+  (table) => [
+    index("idx_presentations_holder").on(table.holderId),
+    // Presentation expiration cleanup queries
+    index("idx_presentations_expires").on(table.expiresAt),
     // Ensure presentations are short-lived when expiration is set
-    validPresentationLifetime: check(
+    check(
       "valid_presentation_lifetime",
-      `${table.expiresAt} IS NULL OR ${table.expiresAt} > ${table.createdAt}`,
+      sql`${table.expiresAt} IS NULL OR ${table.expiresAt} > ${table.createdAt}`,
     ),
-  }),
-);
-
-export const idxPresentationsHolder = index("idx_presentations_holder").on(
-  verifiablePresentations.holderId,
-);
-
-// Presentation expiration cleanup queries
-export const idxPresentationsExpires = index("idx_presentations_expires").on(
-  verifiablePresentations.expiresAt,
+  ],
 );
 
 export type VerifiablePresentation =

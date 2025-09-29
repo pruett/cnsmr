@@ -1,6 +1,6 @@
-import { pgTable, uuid, primaryKey } from 'drizzle-orm/pg-core';
-import { verifiablePresentations } from './verifiable-presentation';
-import { verifiableCredentials } from './verifiable-credential';
+import { pgTable, uuid, primaryKey } from "drizzle-orm/pg-core";
+import { verifiablePresentations } from "./verifiable-presentations";
+import { verifiableCredentials } from "./verifiable-credentials";
 
 /**
  * Presentation Credentials Junction Table
@@ -39,23 +39,25 @@ import { verifiableCredentials } from './verifiable-credential';
  * - Many-to-one with verifiable_credentials
  */
 export const presentationCredentials = pgTable(
-  'presentation_credentials',
+  "presentation_credentials",
   {
     // Reference to the presentation containing the credential
-    presentationId: uuid('presentation_id')
+    presentationId: uuid("presentation_id")
       .notNull()
       .references(() => verifiablePresentations.id),
 
     // Reference to the credential included in the presentation
-    credentialId: uuid('credential_id')
+    credentialId: uuid("credential_id")
       .notNull()
       .references(() => verifiableCredentials.id),
   },
-  (table) => ({
+  (table) => [
     // Composite primary key to ensure unique presentation-credential pairs
-    pk: primaryKey({ columns: [table.presentationId, table.credentialId] }),
-  })
+    primaryKey({ columns: [table.presentationId, table.credentialId] }),
+  ],
 );
 
-export type PresentationCredential = typeof presentationCredentials.$inferSelect;
-export type NewPresentationCredential = typeof presentationCredentials.$inferInsert;
+export type PresentationCredential =
+  typeof presentationCredentials.$inferSelect;
+export type NewPresentationCredential =
+  typeof presentationCredentials.$inferInsert;

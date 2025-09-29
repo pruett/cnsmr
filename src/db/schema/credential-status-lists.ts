@@ -1,14 +1,45 @@
+import { sql } from "drizzle-orm";
 import {
-  pgTable,
-  uuid,
-  text,
-  bytea,
-  integer,
-  timestamp,
   check,
+  customType,
   index,
+  integer,
+  pgEnum,
+  pgTable,
+  text,
+  timestamp,
+  uuid,
 } from "drizzle-orm/pg-core";
 import { issuers } from "./issuers";
+
+// Custom type for bytea data
+export const bytea = customType<{
+  data: string;
+  notNull: false;
+  default: false;
+}>({
+  dataType() {
+    return "bytea";
+  },
+  toDriver(val) {
+    let newVal = val;
+    if (val.startsWith("0x")) {
+      newVal = val.slice(2);
+    }
+
+    return Buffer.from(newVal, "hex");
+  },
+  fromDriver(val: unknown) {
+    return (val as Buffer).toString("hex");
+  },
+});
+
+export const statusPurposeEnum = pgEnum("status_purpose", [
+  "revocation",
+  "suspension",
+  "refresh",
+  "message",
+]);
 
 /**
  * Credential Status Lists Table
@@ -48,7 +79,7 @@ export const credentialStatusLists = pgTable(
     statusListUrl: text("status_list_url").notNull().unique(),
 
     // Purpose of this status list (revocation, suspension, etc.)
-    statusPurpose: text("status_purpose").notNull(),
+    statusPurpose: statusPurposeEnum("status_purpose").notNull(),
 
     // GZIP compressed bitstring
     // Stored as binary data for efficient storage and transfer
@@ -67,22 +98,11 @@ export const credentialStatusLists = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow(),
   },
-  (table) => ({
-    // Ensure status purpose is valid
-    validPurpose: check(
-      "valid_purpose",
-      `${table.statusPurpose} IN ('revocation', 'suspension', 'refresh', 'message')`,
-    ),
+  (table) => [
+    index("idx_status_lists_purpose").on(table.statusPurpose),
     // Enforce minimum bitstring size per W3C specification
-    minBitstringSize: check(
-      "min_bitstring_size",
-      `${table.bitstringSize} >= 131072`,
-    ),
-  }),
-);
-
-export const idxStatusListsPurpose = index("idx_status_lists_purpose").on(
-  credentialStatusLists.statusPurpose,
+    check("min_bitstring_size", sql`${table.bitstringSize} >= 131072`),
+  ],
 );
 
 export type CredentialStatusList = typeof credentialStatusLists.$inferSelect;

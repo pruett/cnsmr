@@ -1,4 +1,4 @@
-import { pgTable, uuid, text, jsonb, timestamp } from 'drizzle-orm/pg-core';
+import { pgTable, uuid, text, jsonb, timestamp } from "drizzle-orm/pg-core";
 
 /**
  * Holders Table
@@ -16,21 +16,21 @@ import { pgTable, uuid, text, jsonb, timestamp } from 'drizzle-orm/pg-core';
  * - Many-to-many with verifiable_credentials (via holder_credentials junction table)
  * - One-to-many with verifiable_presentations
  */
-export const holders = pgTable('holders', {
-  id: uuid('id').primaryKey().defaultRandom(),
+export const holders = pgTable("holders", {
+  id: uuid("id").primaryKey().defaultRandom(),
 
   // W3C VC holder identifier (typically a DID)
-  didIdentifier: text('did_identifier').notNull().unique(),
+  didIdentifier: text("did_identifier").notNull().unique(),
 
   // Human-readable holder information
-  name: text('name'),
+  name: text("name"),
 
   // Lifecycle timestamps
-  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow(),
-  updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow(),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow(),
 
   // Additional metadata for holder-specific information
-  metadata: jsonb('metadata').default('{}'),
+  metadata: jsonb("metadata").default("{}"),
 });
 
 export type Holder = typeof holders.$inferSelect;

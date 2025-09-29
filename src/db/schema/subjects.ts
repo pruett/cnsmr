@@ -1,4 +1,4 @@
-import { pgTable, uuid, text, jsonb, timestamp } from 'drizzle-orm/pg-core';
+import { pgTable, uuid, text, jsonb, timestamp } from "drizzle-orm/pg-core";
 
 /**
  * Subjects Table
@@ -18,23 +18,23 @@ import { pgTable, uuid, text, jsonb, timestamp } from 'drizzle-orm/pg-core';
  * Relationships:
  * - One-to-many with verifiable_credentials
  */
-export const subjects = pgTable('subjects', {
-  id: uuid('id').primaryKey().defaultRandom(),
+export const subjects = pgTable("subjects", {
+  id: uuid("id").primaryKey().defaultRandom(),
 
   // Subject identifier (can be DID, URL, or other identifier)
-  identifier: text('identifier').notNull().unique(),
+  identifier: text("identifier").notNull().unique(),
 
   // Human-readable subject information
-  name: text('name'),
+  name: text("name"),
 
   // Type of subject for classification purposes
-  subjectType: text('subject_type').default('individual'),
+  subjectType: text("subject_type").default("individual"),
 
   // Creation timestamp
-  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow(),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow(),
 
   // Additional metadata for subject-specific information
-  metadata: jsonb('metadata').default('{}'),
+  metadata: jsonb("metadata").default("{}"),
 });
 
 export type Subject = typeof subjects.$inferSelect;

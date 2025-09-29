@@ -5,9 +5,11 @@ import {
   timestamp,
   jsonb,
   check,
+  index,
 } from "drizzle-orm/pg-core";
 import { verifiableCredentials } from "./verifiable-credentials";
 import { verifiablePresentations } from "./verifiable-presentations";
+import { sql } from "drizzle-orm";
 
 /**
  * Proofs Table
@@ -79,29 +81,18 @@ export const proofs = pgTable(
     // Complete proof object as JSON for full W3C compliance
     rawProof: jsonb("raw_proof").notNull(),
   },
-  (table) => ({
+  (table) => [
+    index("idx_proofs_credential").on(table.credentialId),
+    index("idx_proofs_presentation").on(table.presentationId),
+    // Verification method lookups for key resolution
+    index("idx_proofs_verification_method").on(table.verificationMethod),
     // Ensure proof belongs to either a credential or presentation, but not both
-    proofOwnership: check(
+    check(
       "proof_ownership",
-      `(${table.credentialId} IS NOT NULL AND ${table.presentationId} IS NULL) OR ` +
-        `(${table.credentialId} IS NULL AND ${table.presentationId} IS NOT NULL)`,
+      sql`(${table.credentialId} IS NOT NULL AND ${table.presentationId} IS NULL OR ${table.credentialId} IS NULL AND ${table.presentationId} IS NOT NULL)`,
     ),
-  }),
+  ],
 );
-
-export const idxProofsCredential = index("idx_proofs_credential").on(
-  proofs.credentialId,
-);
-
-// Proof lookups by presentation
-export const idxProofsPresentation = index("idx_proofs_presentation").on(
-  proofs.presentationId,
-);
-
-// Verification method lookups for key resolution
-export const idxProofsVerificationMethod = index(
-  "idx_proofs_verification_method",
-).on(proofs.verificationMethod);
 
 export type Proof = typeof proofs.$inferSelect;
 export type NewProof = typeof proofs.$inferInsert;

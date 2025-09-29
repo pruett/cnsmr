@@ -1,15 +1,22 @@
 import {
-  pgTable,
-  uuid,
-  integer,
-  text,
   boolean,
+  index,
+  integer,
+  pgEnum,
+  pgTable,
   timestamp,
-  check,
   unique,
+  uuid,
 } from "drizzle-orm/pg-core";
-import { verifiableCredentials } from "./verifiable-credential";
-import { credentialStatusLists } from "./credential-status-list";
+import { credentialStatusLists } from "./credential-status-lists";
+import { verifiableCredentials } from "./verifiable-credentials";
+
+export const statusPurposeEnum = pgEnum("status_purpose", [
+  "revocation",
+  "suspension",
+  "refresh",
+  "message",
+]);
 
 /**
  * Credential Status Entries Table
@@ -62,7 +69,7 @@ export const credentialStatusEntries = pgTable(
     statusListIndex: integer("status_list_index").notNull(),
 
     // Purpose of this status entry (must match status list purpose)
-    statusPurpose: text("status_purpose").notNull(),
+    statusPurpose: statusPurposeEnum("status_purpose").notNull(),
 
     // Size of the status entry in bits (typically 1 bit)
     statusSize: integer("status_size").default(1),
@@ -76,30 +83,19 @@ export const credentialStatusEntries = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow(),
   },
-  (table) => ({
-    // Ensure status purpose is valid
-    validPurpose: check(
-      "valid_purpose",
-      `${table.statusPurpose} IN ('revocation', 'suspension', 'refresh', 'message')`,
-    ),
-    // Ensure unique index per status list to prevent conflicts
-    uniqueStatusListIndex: unique("unique_status_list_index").on(
+  (table) => [
+    // INDEXES
+    index("idx_status_entries_credential").on(table.credentialId),
+    index("idx_status_entries_list_index").on(
       table.statusListId,
       table.statusListIndex,
     ),
-  }),
-);
-
-export const idxStatusEntriesCredential = index(
-  "idx_status_entries_credential",
-).on(credentialStatusEntries.credentialId);
-
-// Status list index lookups for bitstring position queries
-export const idxStatusEntriesListIndex = index(
-  "idx_status_entries_list_index",
-).on(
-  credentialStatusEntries.statusListId,
-  credentialStatusEntries.statusListIndex,
+    // UNIQUE
+    unique("unique_status_list_index").on(
+      table.statusListId,
+      table.statusListIndex,
+    ),
+  ],
 );
 
 export type CredentialStatusEntry = typeof credentialStatusEntries.$inferSelect;

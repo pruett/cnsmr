@@ -10,6 +10,8 @@ import {
 import { issuers } from "./issuers";
 import { subjects } from "./subjects";
 import { credentialSchemas } from "./credential-schemas";
+import { merchants } from "./merchants";
+import { sql } from "drizzle-orm";
 
 /**
  * Verifiable Credentials Table
@@ -43,6 +45,7 @@ import { credentialSchemas } from "./credential-schemas";
  * - Many-to-one with issuers (required)
  * - Many-to-one with subjects (optional, for explicit subject tracking)
  * - Many-to-one with credential_schemas (optional)
+ * - Many-to-one with merchants (optional, for merchant association)
  * - One-to-many with credential_status_entries
  * - One-to-many with proofs
  * - Many-to-many with holders (via holder_credentials)
@@ -79,6 +82,9 @@ export const verifiableCredentials = pgTable(
     // Optional schema reference for credential validation
     schemaId: uuid("schema_id").references(() => credentialSchemas.id),
 
+    // Optional merchant reference for merchant association
+    merchantId: uuid("merchant_id").references(() => merchants.id),
+
     // W3C VC 2.1 Optional validity period
     validFrom: timestamp("valid_from", { withTimezone: true }),
     validUntil: timestamp("valid_until", { withTimezone: true }),
@@ -95,42 +101,27 @@ export const verifiableCredentials = pgTable(
     // This preserves the exact structure and all fields as issued
     rawCredential: jsonb("raw_credential").notNull(),
   },
-  (table) => ({
-    // W3C VC 2.1 compliance constraints
-    validContext: check(
-      "valid_context",
-      `jsonb_array_length(${table.context}) > 0`,
+  (table) => [
+    // Issuer-based credential queries with chronological ordering
+    index("idx_credentials_issuer_created").on(
+      table.issuerId,
+      table.createdAt.desc(),
     ),
-    validType: check("valid_type", `jsonb_array_length(${table.type}) > 0`),
-    validDates: check(
+    // Subject-based credential queries
+    index("idx_credentials_subject").on(table.subjectId),
+    // Merchant-based credential queries
+    index("idx_credentials_merchant").on(table.merchantId),
+    // Validity period range queries for credential verification
+    index("idx_credentials_validity").on(table.validFrom, table.validUntil),
+    // Created timestamp for chronological queries
+    index("idx_credentials_created").on(table.createdAt.desc()),
+
+    check(
       "valid_dates",
-      `${table.validUntil} IS NULL OR ${table.validFrom} IS NULL OR ${table.validUntil} > ${table.validFrom}`,
+      sql`${table.validUntil} IS NULL OR ${table.validFrom} IS NULL OR ${table.validUntil} > ${table.validFrom}`,
     ),
-  }),
+  ],
 );
-
-// Issuer-based credential queries with chronological ordering
-export const idxCredentialsIssuerCreated = index(
-  "idx_credentials_issuer_created",
-)
-  .on(verifiableCredentials.issuerId, verifiableCredentials.createdAt)
-  .desc(verifiableCredentials.createdAt);
-
-// Subject-based credential queries
-export const idxCredentialsSubject = index("idx_credentials_subject").on(
-  verifiableCredentials.subjectId,
-);
-
-// Validity period range queries for credential verification
-export const idxCredentialsValidity = index("idx_credentials_validity").on(
-  verifiableCredentials.validFrom,
-  verifiableCredentials.validUntil,
-);
-
-// Created timestamp for chronological queries
-export const idxCredentialsCreated = index("idx_credentials_created")
-  .on(verifiableCredentials.createdAt)
-  .desc();
 
 export type VerifiableCredential = typeof verifiableCredentials.$inferSelect;
 export type NewVerifiableCredential = typeof verifiableCredentials.$inferInsert;

@@ -1,6 +1,12 @@
-import { pgTable, uuid, timestamp, primaryKey } from "drizzle-orm/pg-core";
+import {
+  pgTable,
+  uuid,
+  timestamp,
+  primaryKey,
+  index,
+} from "drizzle-orm/pg-core";
 import { holders } from "./holders";
-import { verifiableCredentials } from "./verifiable-credential";
+import { verifiableCredentials } from "./verifiable-credentials";
 
 /**
  * Holder Credentials Junction Table
@@ -47,19 +53,16 @@ export const holderCredentials = pgTable(
     // Timestamp when the holder acquired this credential
     acquiredAt: timestamp("acquired_at", { withTimezone: true }).defaultNow(),
   },
-  (table) => ({
+  (table) => [
     // Composite primary key to ensure unique holder-credential pairs
-    pk: primaryKey({ columns: [table.holderId, table.credentialId] }),
-  }),
+    primaryKey({ columns: [table.holderId, table.credentialId] }),
+    index("idx_holder_credentials_holder").on(table.holderId),
+    index("idx_holder_credentials_active").on(
+      table.holderId,
+      table.acquiredAt.desc(),
+    ),
+  ],
 );
-
-export const idxHolderCredentialsHolder = index(
-  "idx_holder_credentials_holder",
-).on(holderCredentials.holderId);
-
-export const idxHolderCredentialsActive = index("idx_holder_credentials_active")
-  .on(holderCredentials.holderId, holderCredentials.acquiredAt)
-  .desc(holderCredentials.acquiredAt);
 
 export type HolderCredential = typeof holderCredentials.$inferSelect;
 export type NewHolderCredential = typeof holderCredentials.$inferInsert;
