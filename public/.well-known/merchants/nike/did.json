@@ -1,0 +1,28 @@
+{
+  "@context": [
+    "https://www.w3.org/ns/did/v1",
+    "https://w3id.org/security/multikey/v1"
+  ],
+  "id": "did:web:issuer.cnsmr.app:merchants:nike",
+  "verificationMethod": [
+    {
+      "id": "did:web:issuer.cnsmr.app:merchants:nike#key-1",
+      "type": "Multikey",
+      "controller": "did:web:issuer.cnsmr.app:merchants:nike",
+      "publicKeyMultibase": "z6MkhaXgBZDvotDkL5257faiztiGiC2QtKLGpbnnEGta2doK"
+    }
+  ],
+  "authentication": [
+    "did:web:issuer.cnsmr.app:merchants:nike#key-1"
+  ],
+  "assertionMethod": [
+    "did:web:issuer.cnsmr.app:merchants:nike#key-1"
+  ],
+  "service": [
+    {
+      "id": "did:web:issuer.cnsmr.app:merchants:nike#credentials",
+      "type": "CredentialIssuer",
+      "serviceEndpoint": "https://issuer.cnsmr.app/api/merchants/nike/credentials"
+    }
+  ]
+}

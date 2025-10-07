@@ -1,13 +1,15 @@
 # W3C Verifiable Credentials System Architecture Overview
 
 **Document**: Unified System Architecture
-**Version**: 1.0
-**Created**: September 29, 2025
+**Version**: 1.1
+**Updated**: September 29, 2025
 **Specification**: W3C VC 2.1 Compliant
 
 ## Executive Summary
 
 This document provides the definitive architectural overview of our W3C VC 2.1 compliant verifiable credentials system. It unifies three core architectural perspectives: high-level system design, comprehensive entity relationships, and privacy-preserving status management. The system implements a complete digital identity platform supporting the full credential lifecycle while maintaining privacy, security, and enterprise scalability.
+
+The architecture extends beyond basic credential issuance and verification to support **credential-gated commerce**, enabling merchants to offer products and services that require specific verifiable credentials for access or purchase. This commerce layer leverages the core VC infrastructure to enable use cases such as age-gated products, professional certification requirements, membership benefits, and licensed content distribution.
 
 ## Architectural Vision
 
@@ -47,6 +49,26 @@ This document provides the definitive architectural overview of our W3C VC 2.1 c
 │  │  │ • Purposes      │    │ • Update Tracking           │    │   │
 │  │  └─────────────────┘    └─────────────────────────────┘    │   │
 │  └─────────────────────────────────────────────────────────────┘   │
+├─────────────────────────────────────────────────────────────────────┤
+│                   Credential-Gated Commerce Layer                  │
+│                                                                     │
+│  ┌─────────────┐    ┌──────────────┐    ┌─────────────┐            │
+│  │  MERCHANTS  │────│   PRODUCTS   │────│ PRODUCT_    │            │
+│  │             │1:M │              │M:M │ CREDENTIALS │            │
+│  │ • Business  │    │ • Catalog    │    │             │            │
+│  │ • Metadata  │    │ • Pricing    │    │ • Access    │            │
+│  │             │    │ • Gating     │    │   Rules     │            │
+│  └─────────────┘    └──────────────┘    └─────────────┘            │
+│                                                 │                  │
+│                                                 │ M:M              │
+│                                                 ▼                  │
+│                                    ┌──────────────────┐             │
+│                                    │ VERIFIABLE_      │             │
+│                                    │ CREDENTIALS      │             │
+│                                    │                  │             │
+│                                    │ • Required for   │             │
+│                                    │   Product Access │             │
+│                                    └──────────────────┘             │
 └─────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -109,6 +131,57 @@ ISSUERS ←→ SUBJECTS ←→ HOLDERS ←→ VERIFIERS
 │                          └─────────────────────────────────────┘   │
 └─────────────────────────────────────────────────────────────────────┘
 ```
+
+### Commerce Integration Architecture
+
+The system extends credential verification into commercial use cases through three additional entities that enable credential-gated access to products and services:
+
+```
+┌─────────────────────────────────────────────────────────────────────┐
+│                    Commerce Integration Layer                      │
+├─────────────────────────────────────────────────────────────────────┤
+│                                                                     │
+│  ┌─────────────────┐     ┌─────────────────────────────────────┐   │
+│  │   MERCHANTS     │     │            PRODUCTS                 │   │
+│  │                 │     │                                     │   │
+│  │ • id (PK)       │────▶│ • id (PK)                          │   │
+│  │ • name          │ 1:M │ • merchant_id (FK)                 │   │
+│  │ • description   │     │ • name                             │   │
+│  │ • metadata      │     │ • description                      │   │
+│  └─────────────────┘     │ • price_in_cents                   │   │
+│                          │ • metadata                         │   │
+│                          │ • created_at/updated_at            │   │
+│                          └─────────────────────────────────────┘   │
+│                                           │                        │
+│                                           │ M:M                    │
+│                                           ▼                        │
+│                          ┌─────────────────────────────────────┐   │
+│                          │      PRODUCT_CREDENTIALS            │   │
+│  ┌─────────────────┐     │                                     │   │
+│  │ VERIFIABLE_     │     │ • product_id (FK)                  │   │
+│  │ CREDENTIALS     │◀────│ • credential_id (FK)               │   │
+│  │                 │ M:M │                                    │   │
+│  │ • Credential    │     │ Use Cases:                         │   │
+│  │   Requirements  │     │ • Age-gated products               │   │
+│  │   for Access    │     │ • Professional certification       │   │
+│  └─────────────────┘     │ • Membership benefits              │   │
+│                          │ • Licensed content                 │   │
+│                          └─────────────────────────────────────┘   │
+└─────────────────────────────────────────────────────────────────────┘
+```
+
+#### Commerce Entity Relationships
+
+- **Merchants (1:M) → Products**: A merchant offers multiple products/services
+- **Products (M:M) → Credentials**: A product can require multiple credentials for access
+- **Credentials (M:M) → Products**: A credential can grant access to multiple products
+
+#### Credential-Gated Access Patterns
+
+1. **Single Requirement**: Product requires one specific credential (e.g., age verification)
+2. **Multiple Requirements**: Product requires multiple credentials (e.g., membership + certification)
+3. **Credential Sharing**: One credential grants access to multiple products (e.g., premium membership)
+4. **Flexible Access**: Different credential types can satisfy the same access requirement
 
 ## Privacy-Preserving Status Management
 
@@ -305,12 +378,21 @@ CREATE TRIGGER status_change_audit
 ```
 RESTful API Endpoints:
 
+Credential Operations:
 POST /credentials/issue           - Credential issuance
 GET  /credentials/{id}           - Credential retrieval
 POST /credentials/{id}/revoke    - Status management
 POST /presentations/create       - Presentation generation
 POST /presentations/verify       - Verification workflow
 GET  /status/{status_list_url}   - BitstringStatusList retrieval
+
+Commerce Operations:
+GET  /merchants                  - List merchants
+GET  /merchants/{id}             - Merchant details
+GET  /merchants/{id}/products    - Merchant product catalog
+GET  /products/{id}              - Product details
+POST /products/{id}/verify-access - Verify credential requirements for product access
+GET  /products/{id}/requirements - Get required credentials for product
 ```
 
 ### Privacy-Preserving Verification Flow

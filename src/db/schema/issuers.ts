@@ -7,6 +7,7 @@ import {
   check,
   pgEnum,
 } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
 
 export const statusEnum = pgEnum("status", ["active", "suspended", "revoked"]);
 
@@ -27,10 +28,10 @@ export const statusEnum = pgEnum("status", ["active", "suspended", "revoked"]);
  * - One-to-many with credential_status_lists
  */
 export const issuers = pgTable("issuers", {
-  id: uuid("id").primaryKey().defaultRandom(),
+  id: uuid("id").primaryKey().default(sql`uuidv7()`),
 
   // W3C VC 2.1 issuer identifier (typically a DID)
-  didIdentifier: text("did_identifier").notNull().unique(),
+  did: text("did").notNull().unique(),
 
   // Human-readable issuer information
   name: text("name"),
@@ -39,6 +40,10 @@ export const issuers = pgTable("issuers", {
   // Cryptographic keys for credential signing and verification
   // Stored as JSONB to support multiple key formats and cryptographic suites
   publicKeys: jsonb("public_keys").notNull(),
+
+  // Encrypted private keys for credential signing
+  // SECURITY: Must be encrypted using AES-256-GCM, stored in HSM/Key Vault in production
+  encryptedPrivateKeys: jsonb("encrypted_private_keys"),
 
   // Additional metadata for issuer-specific information
   metadata: jsonb("metadata").default("{}"),

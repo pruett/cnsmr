@@ -6,6 +6,7 @@ import {
   timestamp,
   boolean,
 } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
 
 /**
  * Credential Schemas Table
@@ -27,7 +28,7 @@ import {
  * - One-to-many with verifiable_credentials
  */
 export const credentialSchemas = pgTable("credential_schemas", {
-  id: uuid("id").primaryKey().defaultRandom(),
+  id: uuid("id").primaryKey().default(sql`uuidv7()`),
 
   // URL identifier for the schema (used in credentialSchema.id)
   schemaUrl: text("schema_url").notNull().unique(),

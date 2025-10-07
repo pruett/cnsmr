@@ -10,7 +10,6 @@ import {
 import { issuers } from "./issuers";
 import { subjects } from "./subjects";
 import { credentialSchemas } from "./credential-schemas";
-import { merchants } from "./merchants";
 import { sql } from "drizzle-orm";
 
 /**
@@ -45,7 +44,6 @@ import { sql } from "drizzle-orm";
  * - Many-to-one with issuers (required)
  * - Many-to-one with subjects (optional, for explicit subject tracking)
  * - Many-to-one with credential_schemas (optional)
- * - Many-to-one with merchants (optional, for merchant association)
  * - One-to-many with credential_status_entries
  * - One-to-many with proofs
  * - Many-to-many with holders (via holder_credentials)
@@ -54,18 +52,20 @@ import { sql } from "drizzle-orm";
 export const verifiableCredentials = pgTable(
   "verifiable_credentials",
   {
-    id: uuid("id").primaryKey().defaultRandom(),
+    id: uuid("id")
+      .primaryKey()
+      .default(sql`uuidv7()`),
 
     // W3C VC 2.1 Optional ID field - unique identifier for the credential
-    credentialId: text("credential_id").unique(),
+    // credentialId: text("credential_id").unique(),
 
     // W3C VC 2.1 REQUIRED: @context array
     // Must contain at least the base VC context
-    context: jsonb("context").notNull(),
+    // context: jsonb("context").notNull(),
 
     // W3C VC 2.1 REQUIRED: type array
     // Must include "VerifiableCredential"
-    type: jsonb("type").notNull(),
+    // type: jsonb("type").notNull(),
 
     // W3C VC 2.1 REQUIRED: issuer reference
     issuerId: uuid("issuer_id")
@@ -77,21 +77,18 @@ export const verifiableCredentials = pgTable(
     subjectId: uuid("subject_id").references(() => subjects.id),
 
     // W3C VC 2.1 REQUIRED: credentialSubject object containing claims
-    credentialSubject: jsonb("credential_subject").notNull(),
+    // credentialSubject: jsonb("credential_subject").notNull(),
 
     // Optional schema reference for credential validation
     schemaId: uuid("schema_id").references(() => credentialSchemas.id),
-
-    // Optional merchant reference for merchant association
-    merchantId: uuid("merchant_id").references(() => merchants.id),
 
     // W3C VC 2.1 Optional validity period
     validFrom: timestamp("valid_from", { withTimezone: true }),
     validUntil: timestamp("valid_until", { withTimezone: true }),
 
     // Human-readable credential information
-    name: text("name"),
-    description: text("description"),
+    // name: text("name"),
+    // description: text("description"),
 
     // Lifecycle timestamps
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow(),
@@ -109,8 +106,6 @@ export const verifiableCredentials = pgTable(
     ),
     // Subject-based credential queries
     index("idx_credentials_subject").on(table.subjectId),
-    // Merchant-based credential queries
-    index("idx_credentials_merchant").on(table.merchantId),
     // Validity period range queries for credential verification
     index("idx_credentials_validity").on(table.validFrom, table.validUntil),
     // Created timestamp for chronological queries

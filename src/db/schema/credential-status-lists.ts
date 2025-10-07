@@ -72,7 +72,7 @@ export const statusPurposeEnum = pgEnum("status_purpose", [
 export const credentialStatusLists = pgTable(
   "credential_status_lists",
   {
-    id: uuid("id").primaryKey().defaultRandom(),
+    id: uuid("id").primaryKey().default(sql`uuidv7()`),
 
     // URL where this status list is published
     // Used in credentialStatus.statusListCredential field
@@ -100,6 +100,7 @@ export const credentialStatusLists = pgTable(
   },
   (table) => [
     index("idx_status_lists_purpose").on(table.statusPurpose),
+    index("idx_status_lists_issuer").on(table.issuerId),
     // Enforce minimum bitstring size per W3C specification
     check("min_bitstring_size", sql`${table.bitstringSize} >= 131072`),
   ],

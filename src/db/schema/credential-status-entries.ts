@@ -8,6 +8,7 @@ import {
   unique,
   uuid,
 } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
 import { credentialStatusLists } from "./credential-status-lists";
 import { verifiableCredentials } from "./verifiable-credentials";
 
@@ -52,7 +53,7 @@ export const statusPurposeEnum = pgEnum("status_purpose", [
 export const credentialStatusEntries = pgTable(
   "credential_status_entries",
   {
-    id: uuid("id").primaryKey().defaultRandom(),
+    id: uuid("id").primaryKey().default(sql`uuidv7()`),
 
     // Reference to the credential this status entry describes
     credentialId: uuid("credential_id")

@@ -1,4 +1,5 @@
 import { pgTable, uuid, text, jsonb, timestamp } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
 
 /**
  * Holders Table
@@ -17,7 +18,7 @@ import { pgTable, uuid, text, jsonb, timestamp } from "drizzle-orm/pg-core";
  * - One-to-many with verifiable_presentations
  */
 export const holders = pgTable("holders", {
-  id: uuid("id").primaryKey().defaultRandom(),
+  id: uuid("id").primaryKey().default(sql`uuidv7()`),
 
   // W3C VC holder identifier (typically a DID)
   didIdentifier: text("did_identifier").notNull().unique(),

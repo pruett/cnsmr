@@ -1,23 +1,33 @@
 import { pgTable, uuid, text, timestamp, jsonb } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
+import { issuers } from "./issuers";
 
 /**
  * Merchants Table
  *
- * Represents merchant entities that can be associated with verifiable credentials.
- * Merchants are businesses or organizations that may issue, request, or be referenced
- * in verifiable credentials within the system.
+ * Represents merchant entities that can act as issuers of verifiable credentials.
+ * Merchants are businesses or organizations that have the authority to issue credentials
+ * through their associated issuer identity (DID).
  *
  * Key features:
  * - Basic merchant identification and metadata
  * - Flexible metadata storage for merchant-specific information
  * - Standard lifecycle timestamps
  * - Support for merchant descriptions and additional data
+ * - Association with an issuer identity for credential issuance
  *
  * Relationships:
- * - One-to-many with verifiable_credentials (credentials can be associated with merchants)
+ * - Many-to-one with issuers (a merchant acts through an issuer identity)
  */
 export const merchants = pgTable("merchants", {
-  id: uuid("id").primaryKey().defaultRandom(),
+  id: uuid("id").primaryKey().default(sql`uuidv7()`),
+
+  // Reference to the issuer identity this merchant uses
+  // This links the merchant to their DID and cryptographic keys for credential issuance
+  issuerId: uuid("issuer_id")
+    .notNull()
+    .unique()
+    .references(() => issuers.id),
 
   // Human-readable merchant information
   name: text("name").notNull(),
