@@ -9,6 +9,7 @@ import { prepareKeyMaterialForStorage } from "@/lib/crypto/key-storage";
 import { revalidatePath } from "next/cache";
 import { gzip } from "node:zlib";
 import { promisify } from "node:util";
+import { v7 as uuidv7 } from "uuid";
 
 const gzipAsync = promisify(gzip);
 
@@ -131,6 +132,12 @@ export async function createMerchant(formData: FormData): Promise<void> {
     // Generate empty compressed bitstring (131,072 bits, all zeros, gzip compressed)
     const emptyBitstring = await generateEmptyCompressedBitstring();
 
+    // Generate unique URLs for status list endpoints
+    // These will be served at /api/status-lists/{id}
+    const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000";
+    const revocationListId = uuidv7();
+    const suspensionListId = uuidv7();
+
     // Create two status lists per issuer (recommended pattern):
     // 1. Revocation list - for permanent credential invalidation
     // 2. Suspension list - for temporary credential invalidation
@@ -138,14 +145,14 @@ export async function createMerchant(formData: FormData): Promise<void> {
       {
         issuerId: issuer.id,
         statusPurpose: "revocation",
-        statusListUrl: `https://credentials.${did.replace("did:web:", "")}/status/revocation`,
+        statusListUrl: `${baseUrl}/api/status-lists/${revocationListId}`,
         bitstringCompressed: emptyBitstring,
         bitstringSize: 131072,
       },
       {
         issuerId: issuer.id,
         statusPurpose: "suspension",
-        statusListUrl: `https://credentials.${did.replace("did:web:", "")}/status/suspension`,
+        statusListUrl: `${baseUrl}/api/status-lists/${suspensionListId}`,
         bitstringCompressed: emptyBitstring,
         bitstringSize: 131072,
       },

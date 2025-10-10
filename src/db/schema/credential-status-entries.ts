@@ -6,6 +6,7 @@ import {
   pgTable,
   timestamp,
   unique,
+  uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
@@ -53,7 +54,9 @@ export const statusPurposeEnum = pgEnum("status_purpose", [
 export const credentialStatusEntries = pgTable(
   "credential_status_entries",
   {
-    id: uuid("id").primaryKey().default(sql`uuidv7()`),
+    id: uuid("id")
+      .primaryKey()
+      .default(sql`gen_random_uuid()`),
 
     // Reference to the credential this status entry describes
     credentialId: uuid("credential_id")
@@ -87,10 +90,6 @@ export const credentialStatusEntries = pgTable(
   (table) => [
     // INDEXES
     index("idx_status_entries_credential").on(table.credentialId),
-    index("idx_status_entries_list_index").on(
-      table.statusListId,
-      table.statusListIndex,
-    ),
     // UNIQUE
     unique("unique_status_list_index").on(
       table.statusListId,

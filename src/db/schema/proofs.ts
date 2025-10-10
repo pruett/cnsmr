@@ -42,7 +42,7 @@ import { sql } from "drizzle-orm";
 export const proofs = pgTable(
   "proofs",
   {
-    id: uuid("id").primaryKey().default(sql`uuidv7()`),
+    id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
 
     // Reference to credential (mutually exclusive with presentation)
     credentialId: uuid("credential_id").references(

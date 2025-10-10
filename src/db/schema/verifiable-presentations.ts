@@ -45,7 +45,7 @@ import { sql } from "drizzle-orm";
 export const verifiablePresentations = pgTable(
   "verifiable_presentations",
   {
-    id: uuid("id").primaryKey().default(sql`uuidv7()`),
+    id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
 
     // Optional presentation identifier (typically a URL)
     presentationId: text("presentation_id").unique(),

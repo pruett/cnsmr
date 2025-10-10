@@ -28,7 +28,7 @@ export const statusEnum = pgEnum("status", ["active", "suspended", "revoked"]);
  * - One-to-many with credential_status_lists
  */
 export const issuers = pgTable("issuers", {
-  id: uuid("id").primaryKey().default(sql`uuidv7()`),
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
 
   // W3C VC 2.1 issuer identifier (typically a DID)
   did: text("did").notNull().unique(),

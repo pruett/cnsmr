@@ -20,7 +20,7 @@ import { issuers } from "./issuers";
  * - Many-to-one with issuers (a merchant acts through an issuer identity)
  */
 export const merchants = pgTable("merchants", {
-  id: uuid("id").primaryKey().default(sql`uuidv7()`),
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
 
   // Reference to the issuer identity this merchant uses
   // This links the merchant to their DID and cryptographic keys for credential issuance

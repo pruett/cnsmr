@@ -18,7 +18,7 @@ import { sql } from "drizzle-orm";
  * - One-to-many with verifiable_presentations
  */
 export const holders = pgTable("holders", {
-  id: uuid("id").primaryKey().default(sql`uuidv7()`),
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
 
   // W3C VC holder identifier (typically a DID)
   didIdentifier: text("did_identifier").notNull().unique(),

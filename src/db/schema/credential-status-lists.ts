@@ -72,7 +72,7 @@ export const statusPurposeEnum = pgEnum("status_purpose", [
 export const credentialStatusLists = pgTable(
   "credential_status_lists",
   {
-    id: uuid("id").primaryKey().default(sql`uuidv7()`),
+    id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
 
     // URL where this status list is published
     // Used in credentialStatus.statusListCredential field

@@ -28,7 +28,7 @@ import { sql } from "drizzle-orm";
  * - One-to-many with verifiable_credentials
  */
 export const credentialSchemas = pgTable("credential_schemas", {
-  id: uuid("id").primaryKey().default(sql`uuidv7()`),
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
 
   // URL identifier for the schema (used in credentialSchema.id)
   schemaUrl: text("schema_url").notNull().unique(),

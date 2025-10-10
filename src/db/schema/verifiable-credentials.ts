@@ -54,7 +54,7 @@ export const verifiableCredentials = pgTable(
   {
     id: uuid("id")
       .primaryKey()
-      .default(sql`uuidv7()`),
+      .default(sql`gen_random_uuid()`),
 
     // W3C VC 2.1 Optional ID field - unique identifier for the credential
     // credentialId: text("credential_id").unique(),

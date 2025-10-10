@@ -40,7 +40,7 @@ import { sql } from "drizzle-orm";
  * - One-to-many with verifiable_credentials
  */
 export const subjects = pgTable("subjects", {
-  id: uuid("id").primaryKey().default(sql`uuidv7()`),
+  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
 
   // Subject identifier (can be DID, URL, or other identifier)
   identifier: text("identifier").notNull().unique(),

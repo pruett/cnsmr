@@ -5,7 +5,9 @@
       "WebSearch",
       "WebFetch(domain:www.w3.org)",
       "WebFetch(domain:w3c-ccg.github.io)",
-      "WebFetch(domain:github.com)"
+      "WebFetch(domain:github.com)",
+      "WebFetch(domain:www.better-auth.com)",
+      "Bash(pnpm add:*)"
     ],
     "deny": [],
     "ask": []

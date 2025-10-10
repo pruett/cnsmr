@@ -325,7 +325,7 @@ Dependent on Presentations:
 
 ---
 
-## 8. Products
+## 8. Products (SKIP THIS STEP: NO LONGER RELEVANT)
 
 **Purpose**: Create products that can be gated by credentials (optional for basic VC flow)
 

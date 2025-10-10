@@ -6,20 +6,35 @@ import { revalidatePath } from "next/cache";
 
 export async function createHolder(formData: FormData): Promise<void> {
   try {
+    const didIdentifier = formData.get("didIdentifier") as string;
     const name = formData.get("name") as string;
 
     // Validate required fields
-    if (!name || name.trim() === "") {
-      throw new Error("Merchant name is required");
+    if (!didIdentifier || didIdentifier.trim() === "") {
+      throw new Error("DID Identifier is required");
     }
 
+    // Basic DID format validation
+    if (!didIdentifier.startsWith("did:")) {
+      throw new Error(
+        'DID Identifier must start with "did:" (e.g., did:example:holder123)',
+      );
+    }
+
+    console.log(`🆔 Creating holder with DID: ${didIdentifier}`);
+
+    // Create holder record
     const [holder] = await db
       .insert(holders)
       .values({
-        didIdentifier: `did:example:${name}`,
-        name: name,
+        didIdentifier,
+        name: name || null,
+        metadata: {},
       })
       .returning();
+
+    console.log("✅ Successfully created holder:", holder.id);
+    console.log(`📋 DID: ${holder.didIdentifier}`);
 
     revalidatePath("/holders");
   } catch (error) {
@@ -31,7 +46,7 @@ export async function createHolder(formData: FormData): Promise<void> {
       ) {
         console.error("❌ DID already exists:", error.message);
         throw new Error(
-          "A merchant with this name already exists. Please choose a different name.",
+          "A holder with this DID already exists. Please use a different DID.",
         );
       }
     }

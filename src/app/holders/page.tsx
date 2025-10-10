@@ -8,12 +8,24 @@ export default async function Page() {
     <>
       <form action={createHolder}>
         <div>
+          <label htmlFor="didIdentifier">DID Identifier</label>
+          <input
+            type="text"
+            id="didIdentifier"
+            name="didIdentifier"
+            required
+            placeholder="did:example:holder123"
+            className="border border-white"
+          />
+        </div>
+
+        <div>
           <label htmlFor="name">Name</label>
           <input
             type="text"
             id="name"
             name="name"
-            required
+            placeholder="John Doe"
             className="border border-white"
           />
         </div>
@@ -26,9 +38,18 @@ export default async function Page() {
         {holders.map((holder) => (
           <li key={holder.id}>
             <div className="border-l-2 border-l-white pl-4">
-              <p>Name: {holder.name}</p>
-              <p>ID: {holder.id}</p>
-              <p>DID: {holder.didIdentifier}</p>
+              <p>
+                <strong>DID:</strong> {holder.didIdentifier}
+              </p>
+              {holder.name && (
+                <p>
+                  <strong>Name:</strong> {holder.name}
+                </p>
+              )}
+              <p>
+                <strong>Created:</strong>{" "}
+                {holder.createdAt?.toLocaleString() || "N/A"}
+              </p>
             </div>
           </li>
         ))}
