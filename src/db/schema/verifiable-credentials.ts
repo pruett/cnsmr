@@ -1,16 +1,16 @@
+import { sql } from "drizzle-orm";
 import {
-  pgTable,
-  uuid,
-  text,
-  jsonb,
-  timestamp,
   check,
   index,
+  jsonb,
+  pgTable,
+  text,
+  timestamp,
+  uuid,
 } from "drizzle-orm/pg-core";
+import { credentialSchemas } from "./credential-schemas";
 import { issuers } from "./issuers";
 import { subjects } from "./subjects";
-import { credentialSchemas } from "./credential-schemas";
-import { sql } from "drizzle-orm";
 
 /**
  * Verifiable Credentials Table

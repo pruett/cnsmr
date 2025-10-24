@@ -1,21 +1,23 @@
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { nextCookies } from "better-auth/next-js";
 import { magicLink } from "better-auth/plugins";
 import { db } from "@/db";
+import * as schema from "@/db/schema/better-auth";
 
 export const auth = betterAuth({
   database: drizzleAdapter(db, {
     provider: "pg", // PostgreSQL
+    schema: schema, // better-auth-related db schema
   }),
+
+  logger: {
+    level: "info",
+  },
 
   // Base configuration
   secret: process.env.BETTER_AUTH_SECRET!,
   baseURL: process.env.BETTER_AUTH_URL!,
-
-  // Disable ID generation - let database handle it
-  // advanced: {
-  //   generateId: false,
-  // },
 
   // Disable email/password since we're using magic link only
   emailAndPassword: {
@@ -27,6 +29,7 @@ export const auth = betterAuth({
     magicLink({
       // Send magic link email
       sendMagicLink: async ({ email, token, url }, request) => {
+        console.log("inside sendMagicLink plugin");
         // TODO: Implement email sending logic
         // Example with Resend:
         // const { Resend } = await import('resend');
@@ -46,6 +49,7 @@ export const auth = betterAuth({
       expiresIn: 300, // 5 minutes
       disableSignUp: false, // Allow new user registration via magic link
     }),
+    nextCookies(), // make sure this is the last plugin in the array
   ],
 });
 

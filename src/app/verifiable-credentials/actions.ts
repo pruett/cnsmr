@@ -1,13 +1,13 @@
 "use server";
 
-import { db } from "@/db";
-import { verifiableCredentials } from "@/db/schema/verifiable-credentials";
-import { credentialStatusLists } from "@/db/schema/credential-status-lists";
-import { credentialStatusEntries } from "@/db/schema/credential-status-entries";
-import { proofs } from "@/db/schema/proofs";
+import { and, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { v7 as uuidv7 } from "uuid";
-import { eq, and } from "drizzle-orm";
+import { db } from "@/db";
+import { credentialStatusEntries } from "@/db/schema/credential-status-entries";
+import { credentialStatusLists } from "@/db/schema/credential-status-lists";
+import { proofs } from "@/db/schema/proofs";
+import { verifiableCredentials } from "@/db/schema/verifiable-credentials";
 
 function constructCredential({
   id,

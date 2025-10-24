@@ -1,8 +1,8 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { db } from "@/db";
 import { holders } from "@/db/schema/holders";
-import { revalidatePath } from "next/cache";
 
 export async function createHolder(formData: FormData): Promise<void> {
   try {

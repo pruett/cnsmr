@@ -1,9 +1,9 @@
 import {
-  pgTable,
-  uuid,
-  timestamp,
-  primaryKey,
   index,
+  pgTable,
+  primaryKey,
+  timestamp,
+  uuid,
 } from "drizzle-orm/pg-core";
 import { holders } from "./holders";
 import { verifiableCredentials } from "./verifiable-credentials";
